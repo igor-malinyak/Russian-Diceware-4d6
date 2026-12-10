@@ -1,9 +1,9 @@
-[English](README.md) | [Русский](README.ru.md)
+English | [Русский](README.ru.md)
 
-# Wordlist pipeline
+# Wordlist preparation
 
 This pipeline assembles the Russian Diceware 4d6 wordlist from the words selected
-in the previous stage. It first prepares a single-column CSV for manual edits,
+in the previous stage. It first prepares a CSV with words and stable identifiers for manual edits,
 then sorts the words and adds the working fields.
 
 ## Steps

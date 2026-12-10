@@ -1,6 +1,6 @@
-[English](README.md) | [Русский](README.ru.md)
+English | [Русский](README.ru.md)
 
-# Word attribute pipeline
+# Word attribute assignment
 
 ## Method
 This pipeline adds three semantic attributes to frequent lemmas:

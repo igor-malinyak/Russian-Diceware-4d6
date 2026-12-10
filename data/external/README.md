@@ -1,4 +1,4 @@
-[English](README.md) | [Русский](README.ru.md)
+English | [Русский](README.ru.md)
 
 # Sources of files in `data/external`
 

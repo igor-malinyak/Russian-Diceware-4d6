@@ -1,6 +1,6 @@
-[English](README.md) | [Русский](README.ru.md)
+English | [Русский](README.ru.md)
 
-# Word selection pipeline
+# Word selection
 
 ## Method
 This pipeline prepares working files for manual word selection based on

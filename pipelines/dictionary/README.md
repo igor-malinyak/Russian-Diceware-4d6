@@ -1,6 +1,6 @@
-[English](README.md) | [Русский](README.ru.md)
+English | [Русский](README.ru.md)
 
-# Dictionary build
+# Dictionary build and publication
 
 This pipeline builds the Russian Diceware 4d6 dictionary from the final wordlist and editable content.
 

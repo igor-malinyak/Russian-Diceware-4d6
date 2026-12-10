@@ -1,6 +1,6 @@
-[English](README.md) | [Русский](README.ru.md)
+English | [Русский](README.ru.md)
 
-# Root identification pipeline
+# Root identification
 
 ## Method
 This pipeline identifies roots for lemmas from `data/roots/dictionary-source.csv` and reduces the result to one consistent final root inventory.
