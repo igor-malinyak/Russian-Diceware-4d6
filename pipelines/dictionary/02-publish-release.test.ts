@@ -16,6 +16,13 @@ import { readReleaseRecord, sha256, wordlistFingerprint } from "./lib.ts"
 const hash = sha256("words")
 const otherHash = sha256("other words")
 const sourcePaths = ["data/wordlist/wordlist.csv", "data/dictionary/last-release.json"]
+const csv = "Dices,Word\n1111,слово\n"
+const artifactSamples = Object.entries({
+  "russian-diceware-4d6.pdf": "pdf bytes",
+  "russian-diceware-4d6-booklet.pdf": "booklet bytes",
+  "russian-diceware-4d6.csv": csv,
+  "russian-diceware-4d6.tsv": "Dices\tWord\n1111\tслово\n",
+})
 const manifest = {
   tag: "ed1-rev1",
   edition: 1,
@@ -25,11 +32,7 @@ const manifest = {
     commit: "a".repeat(40),
     files: sourcePaths.map((path) => ({ path, sha256: hash })),
   },
-  artifacts: [
-    { name: "russian-diceware-4d6.pdf", sha256: hash },
-    { name: "russian-diceware-4d6.csv", sha256: hash },
-    { name: "russian-diceware-4d6.tsv", sha256: hash },
-  ],
+  artifacts: artifactSamples.map(([name, content]) => ({ name, sha256: sha256(content) })),
 }
 const releaseRecord = (lastRelease: unknown) => readReleaseRecord(JSON.stringify({ lastRelease }))
 const release = (tag_name: string, draft = false) => ({
@@ -47,7 +50,10 @@ describe("readManifest", () => {
       source: { ...manifest.source, files: [...manifest.source.files, { path: "data/new-source.txt", sha256: hash }] },
     })).source.files.length, 3)
     assert.throws(() => readManifest(JSON.stringify({ ...manifest, tag: "ed2-rev1" })))
-    assert.throws(() => readManifest(JSON.stringify({ ...manifest, artifacts: manifest.artifacts.slice(1) })))
+    for (const missing of manifest.artifacts) {
+      const artifacts = manifest.artifacts.filter((artifact) => artifact !== missing)
+      assert.throws(() => readManifest(JSON.stringify({ ...manifest, artifacts })), /Unexpected artifact list/)
+    }
     assert.throws(() => readManifest(JSON.stringify({
       ...manifest,
       source: { ...manifest.source, files: [{ path: "../secret", sha256: hash }] },
@@ -63,9 +69,8 @@ describe("readManifest", () => {
 })
 
 describe("verifyLocalBundle", () => {
-  test("checks artifact and source bytes before any GitHub operation", async () => {
+  test("checks artifact and source bytes before any GitHub operation", async (t) => {
     const root = await mkdtemp(join(tmpdir(), "dictionary-publish-test-"))
-    const csv = "Dices,Word\n1111,слово\n"
     const fingerprint = wordlistFingerprint([["Dices", "Word"], ["1111", "слово"]])
     try {
       for (const path of sourcePaths) {
@@ -75,10 +80,8 @@ describe("verifyLocalBundle", () => {
       const output = join(root, "data/dictionary/output")
       await mkdir(output)
       await writeFile(join(output, "release-notes.md"), "First edition")
-      const contents = ["pdf bytes", csv, "Dices\tWord\n1111\tслово\n"]
-      const names = manifest.artifacts.map((artifact) => artifact.name)
-      for (const [index, name] of names.entries()) {
-        await writeFile(join(output, name), contents[index])
+      for (const [name, content] of artifactSamples) {
+        await writeFile(join(output, name), content)
       }
       const prepared = {
         ...manifest,
@@ -87,7 +90,6 @@ describe("verifyLocalBundle", () => {
           path,
           sha256: sha256(path === "data/wordlist/wordlist.csv" ? csv : path),
         })) },
-        artifacts: names.map((name, index) => ({ name, sha256: sha256(contents[index]) })),
       }
       const bytes = Buffer.from(JSON.stringify(prepared))
       await writeFile(join(output, "release.json"), bytes)
@@ -110,8 +112,18 @@ describe("verifyLocalBundle", () => {
       await assert.rejects(verifyLocalBundle(root, prepared, "new", bytes), /Source checksum mismatch/)
       await writeFile(releaseRecordFile, "data/dictionary/last-release.json")
 
-      await writeFile(join(output, names[0]), "altered")
-      await assert.rejects(verifyLocalBundle(root, prepared, "new", bytes), /checksum mismatch/)
+      for (const [name, content] of artifactSamples) {
+        await t.test(`rejects a checksum mismatch for ${name}`, async () => {
+          await writeFile(join(output, name), "altered")
+          try {
+            await assert.rejects(verifyLocalBundle(root, prepared, "new", bytes), {
+              message: `Artifact checksum mismatch: ${name}`,
+            })
+          } finally {
+            await writeFile(join(output, name), content)
+          }
+        })
+      }
     } finally {
       await rm(root, { recursive: true, force: true })
     }

@@ -17,18 +17,20 @@ Reads:
 - `data/wordlist/wordlist.csv`
 - `data/dictionary/dictionary.tex`
 - `data/dictionary/dictionary-layout.tex`
+- `data/dictionary/dictionary-booklet.tex`
 - `data/dictionary/last-release.json`
 - fonts and licenses from `data/external/fonts/`
 
 Creates in `data/dictionary/output/`:
 - `russian-diceware-4d6.pdf` — the dictionary with edition and revision on the cover
+- `russian-diceware-4d6-booklet.pdf` — the imposed booklet for duplex printing on landscape A4 sheets
 - `russian-diceware-4d6.csv` — a byte-for-byte copy of the final CSV
 - `russian-diceware-4d6.tsv` — the same columns, values, and row order with tabs as the delimiter
 - `release.json` — the version, wordlist fingerprint, file and source checksums, and Git `commit`
 
 Step logic:
 - selects the version from the last published release
-- builds the PDF and checks it for layout errors
+- builds the A5 PDF, then places its pages at actual size on A4 using a separate layout and checks both logs for layout errors
 - replaces the entire previous local bundle without retaining stale files
 - retains the temporary directory and log on compilation failure without changing `output/`
 
@@ -37,8 +39,8 @@ Git ignores the bundle. The build does not update the last-release record, creat
 
 ### 3. Check the bundle
 
-Open the PDF in `data/dictionary/output/` and check the content and layout.
-If changes are needed, repeat steps 1 and 2, then check the new PDF.
+Open both PDFs in `data/dictionary/output/` and check their content and layout.
+If changes are needed, repeat steps 1 and 2, then check both new PDFs.
 Use only the latest checked bundle for a release, without rebuilding it.
 
 ### 4. `02-publish-release.ts`
@@ -102,7 +104,7 @@ npm --version
 4. Install LuaLaTeX, latexmk, and the layout packages. `tlmgr` adds package dependencies automatically:
 
    ```bash
-   tlmgr install latex-bin luahbtex luatex luaotfload lualatex-math lm latexmk fontspec babel babel-russian hyphen-russian geometry graphics xcolor tools colortbl fancyhdr hyperref
+   tlmgr install latex-bin luahbtex luatex luaotfload lualatex-math lm latexmk fontspec babel babel-russian hyphen-russian geometry graphics xcolor tools colortbl fancyhdr hyperref pdfpages
    ```
 
    Check the installation:

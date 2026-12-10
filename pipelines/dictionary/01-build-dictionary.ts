@@ -9,7 +9,7 @@ import { stringify } from "csv-stringify/sync"
 import escapeLatex from "escape-latex"
 import {
   describeArtifact,
-  dictionaryBasename,
+  artifactFiles,
   nextVersion,
   readReleaseRecord,
   releaseTag,
@@ -28,6 +28,7 @@ type WordlistRow = {
 
 type Snapshot = Map<string, Buffer>
 
+const layouts = ["dictionary.tex", "dictionary-layout.tex", "dictionary-booklet.tex"]
 const fonts = ["golostext-400.ttf", "golostext-500.ttf", "jetbrainsmono-400.ttf", "tabler-300.ttf"]
 const licenses = ["Golos-Text-OFL.txt", "JetBrains-Mono-OFL.txt", "Tabler-Icons-LICENSE.txt"]
 
@@ -69,11 +70,11 @@ export function renderRows(rows: WordlistRow[]): string {
     .join("\n")
 }
 
-async function runLatexmk(workDirectory: string): Promise<void> {
+async function compileLayout(workDirectory: string, job: string): Promise<void> {
   await new Promise<void>((resolvePromise, rejectPromise) => {
     const process = spawn(
       "latexmk",
-      ["-lualatex", "-interaction=nonstopmode", "-halt-on-error", "-outdir=build", "dictionary.tex"],
+      ["-lualatex", "-interaction=nonstopmode", "-halt-on-error", "-outdir=build", job + ".tex"],
       {
         cwd: workDirectory,
         shell: false,
@@ -90,10 +91,8 @@ async function runLatexmk(workDirectory: string): Promise<void> {
       }
     })
   })
-}
 
-async function validateLayout(workDirectory: string): Promise<void> {
-  const logPath = join(workDirectory, "build/dictionary.log")
+  const logPath = join(workDirectory, "build", job + ".log")
   const log = await readFile(logPath, "utf8")
   const overflows = log.match(/^Overfull\s+\\[hv]box\b.*$/gm) ?? []
 
@@ -109,8 +108,7 @@ async function readSourceFiles(repositoryRoot: string): Promise<Snapshot> {
   const paths = [
     "data/wordlist/wordlist.csv",
     "data/dictionary/last-release.json",
-    "data/dictionary/dictionary.tex",
-    "data/dictionary/dictionary-layout.tex",
+    ...layouts.map((name) => "data/dictionary/" + name),
     ...fonts.map((font) => "data/external/fonts/" + font),
     ...licenses.map((license) => "data/external/fonts/licenses/" + license),
     ...["01-build-dictionary.ts", "lib.ts", "package.json", "package-lock.json"]
@@ -127,7 +125,7 @@ async function prepareBuildWorkspace(snapshot: Snapshot, version: ReleaseVersion
   const workDirectory = await mkdtemp(join(tmpdir(), "russian-diceware-dictionary-"))
   await mkdir(join(workDirectory, "build"))
   await mkdir(join(workDirectory, "fonts"))
-  for (const name of ["dictionary.tex", "dictionary-layout.tex"]) {
+  for (const name of layouts) {
     await writeFile(join(workDirectory, name), snapshot.get("data/dictionary/" + name)!)
   }
   for (const font of fonts) {
@@ -166,15 +164,15 @@ export async function buildLocalRelease(repositoryRoot: string) {
     workDirectory = await prepareBuildWorkspace(snapshot, version)
     console.log("Building " + releaseTag(version) + ". Working directory: " + workDirectory)
     await writeFile(join(workDirectory, "dictionary-rows.tex"), renderRows(wordlist.rows) + "\n")
-    await runLatexmk(workDirectory)
-    await validateLayout(workDirectory)
+    await compileLayout(workDirectory, "dictionary")
+    await compileLayout(workDirectory, "dictionary-booklet")
     await rm(outputDirectory, { recursive: true, force: true })
     await mkdir(outputDirectory)
-    const names = [dictionaryBasename + ".pdf", dictionaryBasename + ".csv", dictionaryBasename + ".tsv"]
-    await copyFile(join(workDirectory, "build/dictionary.pdf"), join(outputDirectory, names[0]))
-    await writeFile(join(outputDirectory, names[1]), csv)
-    await writeFile(join(outputDirectory, names[2]), wordlist.tsv)
-    const artifacts = await Promise.all(names.map((name) => describeArtifact(outputDirectory, name)))
+    await copyFile(join(workDirectory, "build/dictionary.pdf"), join(outputDirectory, artifactFiles.reader))
+    await copyFile(join(workDirectory, "build/dictionary-booklet.pdf"), join(outputDirectory, artifactFiles.booklet))
+    await writeFile(join(outputDirectory, artifactFiles.csv), csv)
+    await writeFile(join(outputDirectory, artifactFiles.tsv), wordlist.tsv)
+    const artifacts = await Promise.all(Object.values(artifactFiles).map((name) => describeArtifact(outputDirectory, name)))
     const manifest = {
       tag: releaseTag(version),
       ...version,

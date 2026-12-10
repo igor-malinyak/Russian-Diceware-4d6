@@ -5,16 +5,12 @@ import { join, dirname, resolve, isAbsolute } from "node:path"
 import { promisify } from "node:util"
 import { fileURLToPath } from "node:url"
 import { parse } from "csv-parse/sync"
-import { dictionaryBasename, nextVersion, readReleaseRecord, releaseTag, sha256, wordlistFingerprint } from "./lib.ts"
+import { artifactFiles, nextVersion, readReleaseRecord, releaseTag, sha256, wordlistFingerprint } from "./lib.ts"
 import type { PublishedRelease, ReleaseRecord, ReleaseVersion } from "./lib.ts"
 
 const repository = "igor-malinyak/Russian-Diceware-4d6"
-const assetNames = [
-  dictionaryBasename + ".pdf",
-  dictionaryBasename + ".csv",
-  dictionaryBasename + ".tsv",
-  "release.json",
-]
+const artifactNames = Object.values(artifactFiles)
+const assetNames = [...artifactNames, "release.json"]
 const releaseNotesName = "release-notes.md"
 const digest = /^[a-f0-9]{64}$/
 const commitHash = /^[a-f0-9]{40}$/
@@ -115,7 +111,7 @@ export function readManifest(json: string): Manifest {
   }
 
   const names = manifest.artifacts.map((asset) => asset.name)
-  if (names.length !== 3 || names.some((name, index) => name !== assetNames[index])) {
+  if (names.length !== artifactNames.length || names.some((name, index) => name !== artifactNames[index])) {
     throw new Error("Unexpected artifact list in release manifest")
   }
 
@@ -271,7 +267,7 @@ export async function verifyLocalBundle(
     }
   }
 
-  const csv = await readFile(join(output, dictionaryBasename + ".csv"))
+  const csv = await readFile(join(output, artifactFiles.csv))
   const records = parse(csv, { bom: true, skip_empty_lines: true }) as string[][]
   if (wordlistFingerprint(records) !== manifest.wordlistSha256) {
     throw new Error("Wordlist fingerprint mismatch")

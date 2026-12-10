@@ -1,0 +1,11 @@
+\documentclass{article}
+\usepackage[a4paper,landscape]{geometry}
+\usepackage{pdfpages}
+
+% Suggest actual size and short-edge duplex to viewers that honor print preferences.
+\pdfextension catalog {/ViewerPreferences << /PrintScaling /None /Duplex /DuplexFlipShortEdge >>}
+
+\begin{document}
+% Half of A4 is 148.5 mm wide. Center each unscaled 148 mm A5 page on its half.
+\includepdf[pages=-,booklet,nup=2x1,noautoscale,delta=0.5mm 0mm]{build/dictionary.pdf}
+\end{document}

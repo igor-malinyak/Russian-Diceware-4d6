@@ -10,6 +10,12 @@ export type ReleaseVersion = {
 export type PublishedRelease = ReleaseVersion & { wordlistSha256: string }
 export type ReleaseRecord = { lastRelease: PublishedRelease | null }
 export const dictionaryBasename = "russian-diceware-4d6"
+export const artifactFiles = {
+  reader: dictionaryBasename + ".pdf",
+  booklet: dictionaryBasename + "-booklet.pdf",
+  csv: dictionaryBasename + ".csv",
+  tsv: dictionaryBasename + ".tsv",
+} as const
 
 export function sha256(value: string | Buffer): string {
   return createHash("sha256").update(value).digest("hex")

@@ -27,8 +27,11 @@ Published releases are distributed through [GitHub Releases](https://github.com/
 | Artifact | Purpose |
 | --- | --- |
 | `russian-diceware-4d6.pdf` | Dictionary with a description and usage instructions |
+| `russian-diceware-4d6-booklet.pdf` | Print edition: two actual-size A5 pages per landscape A4 side, ordered for folding into a booklet |
 | `russian-diceware-4d6.csv`, `russian-diceware-4d6.tsv` | Dictionary data in CSV and TSV formats for programmatic use. Fields: `Dices`, `Word`, `Transliteration`, `Abbreviation`, `Numeric code` |
 | `release.json` | Release metadata: version, checksums, and source information |
+
+**Printing the booklet.** For the `russian-diceware-4d6-booklet.pdf` file, select A4 landscape, actual size (100%), one PDF page per side, and duplex printing with a short-edge flip. Turn off booklet mode, multiple pages per sheet, and scaling to the printable area. Each pair of consecutive PDF pages is the front and back of one sheet.
 
 ## How the dictionary was built
 
@@ -98,7 +101,7 @@ The following scenarios cover dictionary editing and release preparation. Each i
 
 ### Correct text, instructions, or layout
 
-1. Edit the [text](data/dictionary/dictionary.tex) or [layout](data/dictionary/dictionary-layout.tex).
+1. Edit the [text](data/dictionary/dictionary.tex) or [A5 layout](data/dictionary/dictionary-layout.tex). The [print layout](data/dictionary/dictionary-booklet.tex) controls placement on A4.
 2. Build and verify the result using the [dictionary build and publication pipeline instructions](pipelines/dictionary/README.md).
 3. With unchanged dictionary data, the release receives the next revision of the same edition.
 
@@ -130,7 +133,7 @@ Scripts use Node.js 24 with npm. Install dependencies with `npm ci` separately i
 
 1. Review data and source changes. Both the wordlist preparation pipeline and the dictionary build and publication pipeline provide `npm test` and `npm run typecheck` in their respective directories.
 2. Before release, commit the sources and push them to `main`. Build the bundle with `node 01-build-dictionary.ts` from `pipelines/dictionary/`.
-3. Open the PDF and manually review its text and layout.
+3. Open both PDFs and manually review their text and layout.
 4. After the final build, prepare the release notes file `data/dictionary/output/release-notes.md` describing the changes. Rebuilding replaces the entire `output/` directory, so review and release-note preparation must be repeated afterward.
 5. From a clean `main` branch, run `node 02-publish-release.ts` in `pipelines/dictionary/`. It publishes the verified bundle without rebuilding, creates a tag and GitHub Release, then updates the release record in a separate commit and pushes it to `main`.
 
