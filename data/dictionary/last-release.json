@@ -1,3 +1,7 @@
 {
-  "lastRelease": null
+  "lastRelease": {
+    "edition": 1,
+    "revision": 1,
+    "wordlistSha256": "ffb509dd5360fa384bab0ce940b97b8a2585df2a19cdbcd153ab482130c6c396"
+  }
 }
