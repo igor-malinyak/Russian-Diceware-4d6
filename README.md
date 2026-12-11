@@ -1,5 +1,7 @@
 English | [Русский](README.ru.md)
 
+<img width="430" src="docs/images/russian-diceware-4d6-poster.webp" alt="Four dice cast a shield-shaped shadow in a beam of light">
+
 # Russian Diceware 4d6
 
 Russian Diceware 4d6 is a dictionary of 1296 Russian words for generating passphrases. The project contains the wordlist, usage instructions, source data, selection results, and build and publication tools.
